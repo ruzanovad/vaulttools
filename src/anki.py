@@ -10,14 +10,10 @@ class AnkiNote:
     """Структура для карточки Anki"""
     deck_name: str
     model_name: str
-    fields: dict[str, str]
-    tags: list[str] = None
+    fields: dict[str, Any]
+    tags: list[str]
     note_id: Optional[int] = None
     
-    def __post_init__(self):
-        if self.tags is None:
-            self.tags = []
-
 class AnkiConnectError(Exception):
     """Кастомное исключение для ошибок AnkiConnect"""
     pass
