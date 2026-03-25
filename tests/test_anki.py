@@ -378,6 +378,40 @@ def test_mcp_find_notes_exposes_structured_output():
             sys.modules["fastmcp"] = mocked_fastmcp
         else:
             sys.modules.pop("fastmcp", None)
+
+
+def test_mcp_sync_exposes_structured_ok_response():
+    """Mutation tools should expose an object schema under FastMCP 3.x."""
+    mocked_fastmcp = sys.modules.get("fastmcp")
+    cached_server_module = sys.modules.get("src.mcp_anki_server")
+
+    try:
+        sys.modules.pop("fastmcp", None)
+        real_fastmcp = importlib.import_module("fastmcp")
+        sys.modules["fastmcp"] = real_fastmcp
+        sys.modules.pop("src.mcp_anki_server", None)
+        real_server = importlib.import_module("src.mcp_anki_server")
+        mcp = real_server.mcp
+
+        async def _run_check():
+            with patch.object(real_server.anki, "sync", return_value=None):
+                tools = await mcp.list_tools()
+                sync_tool = next(t for t in tools if t.name == "anki_sync")
+                assert sync_tool.output_schema is not None
+                assert sync_tool.output_schema.get("type") == "object"
+
+                result = await mcp.call_tool("anki_sync", {})
+                assert result.structured_content == {"ok": True}
+
+        asyncio.run(_run_check())
+    finally:
+        sys.modules.pop("src.mcp_anki_server", None)
+        if cached_server_module is not None:
+            sys.modules["src.mcp_anki_server"] = cached_server_module
+        if mocked_fastmcp is not None:
+            sys.modules["fastmcp"] = mocked_fastmcp
+        else:
+            sys.modules.pop("fastmcp", None)
     
     # === ОБРАБОТКА ОШИБОК ===
     

@@ -11,6 +11,11 @@ from typing import Any, Optional
 mcp = FastMCP("anki-mcp-server")
 anki = AnkiTools()
 
+
+def _ok() -> dict[str, bool]:
+    """Return a structured success payload for mutation-style MCP tools."""
+    return {"ok": True}
+
 @mcp.prompt
 def basic_anki_card(message: str) -> str:
     """Generates a anki card from a message."""
@@ -92,13 +97,14 @@ def anki_is_connected() -> bool:
     return anki.is_connected()
 
 @mcp.tool
-def anki_sync() -> None:
+def anki_sync() -> dict[str, bool]:
     """
     Синхронизировать с AnkiWeb
     Returns:
         Результат синхронизации
     """
-    return anki.sync()
+    anki.sync()
+    return _ok()
 
 
 # === РАБОТА С КОЛОДАМИ ===
@@ -135,7 +141,7 @@ def anki_create_deck(deck_name: str) -> int:
     return anki.create_deck(deck_name)
 
 @mcp.tool
-def anki_delete_deck(deck_name: str, cards_too: bool = True) -> None:
+def anki_delete_deck(deck_name: str, cards_too: bool = True) -> dict[str, bool]:
     """
     Удалить колоду
     Args:
@@ -144,10 +150,11 @@ def anki_delete_deck(deck_name: str, cards_too: bool = True) -> None:
     Returns:
         Результат удаления
     """
-    return anki.delete_deck(deck_name, cards_too)
+    anki.delete_deck(deck_name, cards_too)
+    return _ok()
 
 @mcp.tool
-def anki_change_deck(card_ids: list[int], deck_name: str) -> None:
+def anki_change_deck(card_ids: list[int], deck_name: str) -> dict[str, bool]:
     """
     Переместить карточки в другую колоду
     Args:
@@ -156,7 +163,8 @@ def anki_change_deck(card_ids: list[int], deck_name: str) -> None:
     Returns:
         Результат перемещения
     """
-    return anki.change_deck(card_ids, deck_name)
+    anki.change_deck(card_ids, deck_name)
+    return _ok()
 
 
 # === РАБОТА С МОДЕЛЯМИ (ШАБЛОНАМИ) ===
@@ -228,7 +236,8 @@ def anki_add_card(
     )
 
     if note_id:
-        return anki.update_note_fields(note_id, fields)
+        anki.update_note_fields(note_id, fields)
+        return _ok()
     else:
         return anki.add_note(note)
 
@@ -253,7 +262,7 @@ def anki_add_cards(notes: list[dict[str, Any]]) -> list[Optional[int]]:
     return anki.add_notes(anki_notes)
 
 @mcp.tool
-def anki_update_note_fields(note_id: int, fields: dict[str, str]) -> None:
+def anki_update_note_fields(note_id: int, fields: dict[str, str]) -> dict[str, bool]:
     """
     Обновить поля существующей карточки
     Args:
@@ -262,10 +271,11 @@ def anki_update_note_fields(note_id: int, fields: dict[str, str]) -> None:
     Returns:
         Результат обновления
     """
-    return anki.update_note_fields(note_id, fields)
+    anki.update_note_fields(note_id, fields)
+    return _ok()
 
 @mcp.tool
-def anki_delete_notes(note_ids: list[int]) -> None:
+def anki_delete_notes(note_ids: list[int]) -> dict[str, bool]:
     """
     Удалить карточки
     Args:
@@ -273,7 +283,8 @@ def anki_delete_notes(note_ids: list[int]) -> None:
     Returns:
         Результат удаления
     """
-    return anki.delete_notes(note_ids)
+    anki.delete_notes(note_ids)
+    return _ok()
 
 
 # === ПОИСК КАРТОЧЕК ===
@@ -324,7 +335,7 @@ def anki_get_tags() -> list[str]:
     return anki.get_tags()
 
 @mcp.tool
-def anki_add_tags(note_ids: list[int], tags: list[str]) -> None:
+def anki_add_tags(note_ids: list[int], tags: list[str]) -> dict[str, bool]:
     """
     Добавить теги к карточкам
     Args:
@@ -333,10 +344,11 @@ def anki_add_tags(note_ids: list[int], tags: list[str]) -> None:
     Returns:
         Результат добавления тегов
     """
-    return anki.add_tags(note_ids, tags)
+    anki.add_tags(note_ids, tags)
+    return _ok()
 
 @mcp.tool
-def anki_remove_tags(note_ids: list[int], tags: list[str]) -> None:
+def anki_remove_tags(note_ids: list[int], tags: list[str]) -> dict[str, bool]:
     """
     Удалить теги с карточек
     Args:
@@ -345,10 +357,11 @@ def anki_remove_tags(note_ids: list[int], tags: list[str]) -> None:
     Returns:
         Результат удаления тегов
     """
-    return anki.remove_tags(note_ids, tags)
+    anki.remove_tags(note_ids, tags)
+    return _ok()
 
 @mcp.tool
-def anki_replace_tags(note_ids: list[int], old_tag: str, new_tag: str) -> None:
+def anki_replace_tags(note_ids: list[int], old_tag: str, new_tag: str) -> dict[str, bool]:
     """
     Заменить тег на другой
     Args:
@@ -358,13 +371,14 @@ def anki_replace_tags(note_ids: list[int], old_tag: str, new_tag: str) -> None:
     Returns:
         Результат замены тегов
     """
-    return anki.replace_tags(note_ids, old_tag, new_tag)
+    anki.replace_tags(note_ids, old_tag, new_tag)
+    return _ok()
 
 
 # === РАБОТА С МЕДИАФАЙЛАМИ ===
 
 @mcp.tool
-def anki_store_media_file(filename: str, data: str) -> None:
+def anki_store_media_file(filename: str, data: str) -> dict[str, bool]:
     """
     Сохранить медиафайл в Anki
     Args:
@@ -373,7 +387,8 @@ def anki_store_media_file(filename: str, data: str) -> None:
     Returns:
         Результат сохранения
     """
-    return anki.store_media_file(filename, data)
+    anki.store_media_file(filename, data)
+    return _ok()
 
 @mcp.tool
 def anki_retrieve_media_file(filename: str) -> str:
@@ -387,7 +402,7 @@ def anki_retrieve_media_file(filename: str) -> str:
     return anki.retrieve_media_file(filename)
 
 @mcp.tool
-def anki_delete_media_file(filename: str) -> None:
+def anki_delete_media_file(filename: str) -> dict[str, bool]:
     """
     Удалить медиафайл из Anki
     Args:
@@ -395,13 +410,14 @@ def anki_delete_media_file(filename: str) -> None:
     Returns:
         Результат удаления
     """
-    return anki.delete_media_file(filename)
+    anki.delete_media_file(filename)
+    return _ok()
 
 
 # === РАСШИРЕННЫЕ ФУНКЦИИ ===
 
 @mcp.tool
-def anki_gui_browse(query: str) -> Any:
+def anki_gui_browse(query: str) -> dict[str, bool]:
     """
     Открыть браузер карточек в Anki с запросом
     Args:
@@ -409,7 +425,8 @@ def anki_gui_browse(query: str) -> Any:
     Returns:
         Результат открытия браузера
     """
-    return anki.gui_browse(query)
+    anki.gui_browse(query)
+    return _ok()
 
 @mcp.tool
 def anki_gui_add_cards(
@@ -417,7 +434,7 @@ def anki_gui_add_cards(
     model_name: Optional[str] = None,
     fields: Optional[dict[str, Any]] = None,
     tags: Optional[list[str]] = None,
-) -> Any:
+) -> dict[str, bool]:
     """
     Открыть окно добавления карточки в Anki
     Args:
@@ -436,10 +453,11 @@ def anki_gui_add_cards(
             fields=fields,
             tags=tags or []
         )
-    return anki.gui_add_cards(note)
+    anki.gui_add_cards(note)
+    return _ok()
 
 @mcp.tool
-def anki_suspend_cards(card_ids: list[int]) -> None:
+def anki_suspend_cards(card_ids: list[int]) -> dict[str, bool]:
     """
     Приостановить изучение карточек
     Args:
@@ -447,10 +465,11 @@ def anki_suspend_cards(card_ids: list[int]) -> None:
     Returns:
         Результат приостановки
     """
-    return anki.suspend_cards(card_ids)
+    anki.suspend_cards(card_ids)
+    return _ok()
 
 @mcp.tool
-def anki_unsuspend_cards(card_ids: list[int]) -> None:
+def anki_unsuspend_cards(card_ids: list[int]) -> dict[str, bool]:
     """
     Возобновить изучение карточек
     Args:
@@ -458,7 +477,8 @@ def anki_unsuspend_cards(card_ids: list[int]) -> None:
     Returns:
         Результат возобновления
     """
-    return anki.unsuspend_cards(card_ids)
+    anki.unsuspend_cards(card_ids)
+    return _ok()
 
 @mcp.tool
 def anki_are_suspended(card_ids: list[int]) -> list[bool]:

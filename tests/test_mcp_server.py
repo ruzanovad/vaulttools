@@ -56,9 +56,9 @@ class TestMCPAnkiServer:
     def test_anki_sync(self, mock_anki_tools):
         """Test anki_sync tool"""
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
-            mock_anki_tools.sync.return_value = {"success": True}
+            mock_anki_tools.sync.return_value = None
             result = anki_sync()
-            assert result == {"success": True}
+            assert result == {"ok": True}
             mock_anki_tools.sync.assert_called_once()
     
     # === РАБОТА С КОЛОДАМИ ===
@@ -95,7 +95,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.delete_deck.return_value = None
             result = anki_delete_deck("TestDeck", cards_too=True)
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.delete_deck.assert_called_once_with("TestDeck", True)
     
     def test_anki_change_deck(self, mock_anki_tools):
@@ -103,7 +103,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.change_deck.return_value = None
             result = anki_change_deck([1, 2, 3], "NewDeck")
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.change_deck.assert_called_once_with([1, 2, 3], "NewDeck")
     
     # === РАБОТА С МОДЕЛЯМИ ===
@@ -170,7 +170,7 @@ class TestMCPAnkiServer:
                 tags=["test"],
                 note_id=12345
             )
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.update_note_fields.assert_called_once_with(
                 12345,
                 {"Front": "Updated Q", "Back": "Updated A"}
@@ -205,7 +205,7 @@ class TestMCPAnkiServer:
                 12345,
                 {"Front": "New Q", "Back": "New A"}
             )
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.update_note_fields.assert_called_once_with(
                 12345,
                 {"Front": "New Q", "Back": "New A"}
@@ -216,7 +216,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.delete_notes.return_value = None
             result = anki_delete_notes([1, 2, 3])
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.delete_notes.assert_called_once_with([1, 2, 3])
     
     # === ПОИСК КАРТОЧЕК ===
@@ -276,7 +276,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.add_tags.return_value = None
             result = anki_add_tags([1, 2, 3], ["important", "review"])
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.add_tags.assert_called_once_with([1, 2, 3], ["important", "review"])
     
     def test_anki_remove_tags(self, mock_anki_tools):
@@ -284,7 +284,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.remove_tags.return_value = None
             result = anki_remove_tags([1, 2, 3], ["old", "deprecated"])
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.remove_tags.assert_called_once_with([1, 2, 3], ["old", "deprecated"])
     
     def test_anki_replace_tags(self, mock_anki_tools):
@@ -292,7 +292,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.replace_tags.return_value = None
             result = anki_replace_tags([1, 2, 3], "old_tag", "new_tag")
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.replace_tags.assert_called_once_with([1, 2, 3], "old_tag", "new_tag")
     
     # === РАБОТА С МЕДИАФАЙЛАМИ ===
@@ -302,7 +302,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.store_media_file.return_value = None
             result = anki_store_media_file("test.jpg", "base64data")
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.store_media_file.assert_called_once_with("test.jpg", "base64data")
     
     def test_anki_retrieve_media_file(self, mock_anki_tools):
@@ -319,7 +319,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.delete_media_file.return_value = None
             result = anki_delete_media_file("test.jpg")
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.delete_media_file.assert_called_once_with("test.jpg")
     
     # === РАСШИРЕННЫЕ ФУНКЦИИ ===
@@ -329,7 +329,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.gui_browse.return_value = None
             result = anki_gui_browse("deck:Default")
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.gui_browse.assert_called_once_with("deck:Default")
     
     def test_anki_gui_add_cards_with_params(self, mock_anki_tools):
@@ -342,7 +342,7 @@ class TestMCPAnkiServer:
                 fields={"Front": "Q", "Back": "A"},
                 tags=["test"]
             )
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.gui_add_cards.assert_called_once()
             call_args = mock_anki_tools.gui_add_cards.call_args[0][0]
             assert isinstance(call_args, AnkiNote)
@@ -356,7 +356,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.gui_add_cards.return_value = None
             result = anki_gui_add_cards()
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.gui_add_cards.assert_called_once_with(None)
     
     def test_anki_gui_add_cards_partial_params(self, mock_anki_tools):
@@ -364,7 +364,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.gui_add_cards.return_value = None
             result = anki_gui_add_cards(deck_name="TestDeck")
-            assert result is None
+            assert result == {"ok": True}
             # Should be called with None if not all required params are provided
             mock_anki_tools.gui_add_cards.assert_called_once_with(None)
     
@@ -373,7 +373,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.suspend_cards.return_value = None
             result = anki_suspend_cards([1, 2, 3])
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.suspend_cards.assert_called_once_with([1, 2, 3])
     
     def test_anki_unsuspend_cards(self, mock_anki_tools):
@@ -381,7 +381,7 @@ class TestMCPAnkiServer:
         with patch('src.mcp_anki_server.anki', mock_anki_tools):
             mock_anki_tools.unsuspend_cards.return_value = None
             result = anki_unsuspend_cards([1, 2, 3])
-            assert result is None
+            assert result == {"ok": True}
             mock_anki_tools.unsuspend_cards.assert_called_once_with([1, 2, 3])
     
     def test_anki_are_suspended(self, mock_anki_tools):
@@ -392,4 +392,3 @@ class TestMCPAnkiServer:
             result = anki_are_suspended([1, 2, 3])
             assert result == expected
             mock_anki_tools.are_suspended.assert_called_once_with([1, 2, 3])
-
