@@ -9,9 +9,6 @@ description = "MCP & RAG based system for generating and gathering knowledge fro
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
-authors = [
-    {name = "Kaiser", email = ""}
-]
 keywords = ["anki", "mcp", "obsidian", "rag", "knowledge-management"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -29,7 +26,7 @@ classifiers = [
 
 dependencies = [
     "requests>=2.31.0",
-    "fastmcp>=0.9.0",
+    "fastmcp>=3.0.0",
 ]
 
 [project.optional-dependencies]
@@ -81,4 +78,3 @@ exclude_lines = [
     "class .*\\bProtocol\\):",
     "@(abc\\.)?abstractmethod",
 ]
-

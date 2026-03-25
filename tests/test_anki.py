@@ -1,7 +1,10 @@
 """
 Tests for AnkiTools class
 """
+import asyncio
+import importlib
 import json
+import sys
 import pytest
 from unittest.mock import Mock, patch, MagicMock
 import requests
@@ -341,6 +344,40 @@ class TestAnkiTools:
             mock_post.return_value = mock_response_with_result(expected)
             result = anki_tools.are_suspended([1, 2, 3])
             assert result == expected
+
+
+def test_mcp_find_notes_exposes_structured_output():
+    """Regression test for FastMCP 3.x structured output wrapping."""
+    mocked_fastmcp = sys.modules.get("fastmcp")
+    cached_server_module = sys.modules.get("src.mcp_anki_server")
+
+    try:
+        sys.modules.pop("fastmcp", None)
+        real_fastmcp = importlib.import_module("fastmcp")
+        sys.modules["fastmcp"] = real_fastmcp
+        sys.modules.pop("src.mcp_anki_server", None)
+        real_server = importlib.import_module("src.mcp_anki_server")
+        mcp = real_server.mcp
+
+        async def _run_check():
+            with patch.object(real_server.anki, "find_notes", return_value=[1, 2, 3]):
+                tools = await mcp.list_tools()
+                find_notes_tool = next(t for t in tools if t.name == "anki_find_notes")
+                assert find_notes_tool.output_schema is not None
+                assert find_notes_tool.output_schema.get("x-fastmcp-wrap-result") is True
+
+                result = await mcp.call_tool("anki_find_notes", {"query": "MaskFormer"})
+                assert result.structured_content == {"result": [1, 2, 3]}
+
+        asyncio.run(_run_check())
+    finally:
+        sys.modules.pop("src.mcp_anki_server", None)
+        if cached_server_module is not None:
+            sys.modules["src.mcp_anki_server"] = cached_server_module
+        if mocked_fastmcp is not None:
+            sys.modules["fastmcp"] = mocked_fastmcp
+        else:
+            sys.modules.pop("fastmcp", None)
     
     # === ОБРАБОТКА ОШИБОК ===
     
@@ -382,4 +419,3 @@ class TestAnkiTools:
             assert call_args[1]['json']['action'] == 'deckNames'
             assert call_args[1]['json']['version'] == 6
             assert 'params' in call_args[1]['json']
-

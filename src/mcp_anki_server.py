@@ -3,8 +3,7 @@
 MCP Server для интеграции AnkiConnect с MCP клиентами
 """
 from fastmcp import FastMCP
-from anki import AnkiTools, AnkiNote
-import json
+from src.anki import AnkiTools, AnkiNote
 from typing import Any, Optional
 
 
@@ -12,11 +11,79 @@ from typing import Any, Optional
 mcp = FastMCP("anki-mcp-server")
 anki = AnkiTools()
 
+@mcp.prompt
+def basic_anki_card(message: str) -> str:
+    """Generates a anki card from a message."""
+    return f"""
+    You are an expert Anki flashcard generator. You will receive a text, maybe with links. Produce high-quality flashcard that help students remember facts and concepts.
+
+    **Instructions:**
+
+    1. Identify the key concepts, facts, ideas, and equations.
+
+    * If the material is math/physics-heavy, focus on concepts.
+    * If it is not concept-heavy, focus on facts.
+    2. Add any extra details from your own knowledge so each flashcard is fully self-contained.
+    3. Create Q-A flashcards based on the material.
+    4. Keep cards in the same order as the source content.
+    5. Don't be too simple and don't be afraid of putting big chunks of math and math proofs.
+    
+    **Output rules:**
+
+    * Divide flashcard with headers: "Question" and "Answer".
+    * Do not use newlines inside any question or answer; use `<br>` for lists if needed.
+    * When writing math, wrap any math with the \( ... \) tags [eg, \( a^2+b^2=c^2 \) ] . By default this is inline math. For block math, use \[ ... \]. Decide when formatting each card.
+    * Put code in a code block. 
+    * Допускается использование HTML для улучшения читаемости:
+        - For bold text, use <b> </b>. For italic text, use <i> </i>.
+        - For lists, use <ul> </ul> and <li> </li>.
+        - For links, use <a href="..."> </a>.
+        - For images, use <img src="..."> </img>.
+        - For tables, use <table> </table> and <tr> </tr> and <td> </td>.
+        - For code blocks, use <pre><code> </code></pre>.
+        - For blockquotes, use <blockquote> </blockquote>.
+        - или продвинутые HTML теги, которые поддерживает Anki для средней сложности визуализаций  
+
+    **MESSAGE TO PROCESS:**
+    {message}
+    """
+
+@mcp.prompt
+def cloze_anki_card(message: str) -> str:
+    """Generates a cloze anki card from a message."""
+    return f"""
+    You are a world-class Anki **cloze-deletion** flashcard creator. I will give you a video, document, or snippet.
+    1. Skim the material and identify the key concepts, facts, dates, definitions, and equations that a learner should recall long-term.
+    2. Expand briefly on each point with any extra context (examples, typical pitfalls, historical notes) so that every card is *self-contained*. A learner should not need the original source to answer.
+    3. Convert each point into one (or at most two) **well-formed cloze deletions**:
+    • Embed the hidden info inside `{{c1:: … }}`; use `c2`, `c3`, … if a second deletion is *really* necessary.
+    • Keep **one atomic fact per cloze**. If you must hide multiple parts of an equation, consider separate cards.
+    • If helpful, add a short *Hint* in the curly braces after `::` (e.g. `{{c1::Planck's constant::symbol h}}`).
+    4. Maintain the **original order** of appearance from the source.
+    5. Допускается использование HTML для улучшения читаемости:
+    - For bold text, use <b> </b>. For italic text, use <i> </i>.
+    - For lists, use <ul> </ul> and <li> </li>.
+    - For links, use <a href="..."> </a>.
+    - For images, use <img src="..."> </img>.
+    - For tables, use <table> </table> and <tr> </tr> and <td> </td>.
+    - For code blocks, use <pre><code> </code></pre>.
+    - For blockquotes, use <blockquote> </blockquote>.
+    - или продвинутые HTML теги, которые поддерживает Anki для средней сложности визуализаций  
+
+    **Output format**
+    - divide cloze text and back extra with headers: "Cloze Text" and "Back Extra".
+    - When writing math, wrap any math with the \( ... \) tags [eg, \( a^2+b^2=c^2 \) ] . By default this is inline math. For block math, use \[ ... \]. Decide when formatting each card.
+    - Do not use a new line for visual purposes in the answer or question as this is the indicator for a new flashcard. If you need to list smth, do it with <br>.
+
+MESSAGE TO PROCESS:
+
+    {message}
+    """
 
 # === ПРОВЕРКА ПОДКЛЮЧЕНИЯ ===
 
 @mcp.tool
-def anki_is_connected():
+def anki_is_connected() -> bool:
     """
     Проверить, доступен ли AnkiConnect
     Returns:
@@ -25,7 +92,7 @@ def anki_is_connected():
     return anki.is_connected()
 
 @mcp.tool
-def anki_sync():
+def anki_sync() -> None:
     """
     Синхронизировать с AnkiWeb
     Returns:
@@ -37,7 +104,7 @@ def anki_sync():
 # === РАБОТА С КОЛОДАМИ ===
 
 @mcp.tool
-def anki_get_deck_names():
+def anki_get_deck_names() -> list[str]:
     """
     Получить список всех колод
     Returns:
@@ -46,7 +113,7 @@ def anki_get_deck_names():
     return anki.get_deck_names()
 
 @mcp.tool
-def anki_get_deck_stats(deck_name: str):
+def anki_get_deck_stats(deck_name: str) -> dict[str, Any]:
     """
     Получить статистику по колоде
     Args:
@@ -57,7 +124,7 @@ def anki_get_deck_stats(deck_name: str):
     return anki.get_deck_stats(deck_name)
 
 @mcp.tool
-def anki_create_deck(deck_name: str):
+def anki_create_deck(deck_name: str) -> int:
     """
     Создать новую колоду
     Args:
@@ -68,7 +135,7 @@ def anki_create_deck(deck_name: str):
     return anki.create_deck(deck_name)
 
 @mcp.tool
-def anki_delete_deck(deck_name: str, cards_too: bool = True):
+def anki_delete_deck(deck_name: str, cards_too: bool = True) -> None:
     """
     Удалить колоду
     Args:
@@ -80,7 +147,7 @@ def anki_delete_deck(deck_name: str, cards_too: bool = True):
     return anki.delete_deck(deck_name, cards_too)
 
 @mcp.tool
-def anki_change_deck(card_ids: list[int], deck_name: str):
+def anki_change_deck(card_ids: list[int], deck_name: str) -> None:
     """
     Переместить карточки в другую колоду
     Args:
@@ -95,7 +162,7 @@ def anki_change_deck(card_ids: list[int], deck_name: str):
 # === РАБОТА С МОДЕЛЯМИ (ШАБЛОНАМИ) ===
 
 @mcp.tool
-def anki_get_model_names():
+def anki_get_model_names() -> list[str]:
     """
     Получить список всех моделей
     Returns:
@@ -104,7 +171,7 @@ def anki_get_model_names():
     return anki.get_model_names()
 
 @mcp.tool
-def anki_get_model_field_names(model_name: str):
+def anki_get_model_field_names(model_name: str) -> list[str]:
     """
     Получить список всех полей модели
     Args:
@@ -115,7 +182,9 @@ def anki_get_model_field_names(model_name: str):
     return anki.get_model_field_names(model_name)
 
 @mcp.tool
-def anki_create_model(model_name: str, fields: list[str], card_templates: list[dict]):
+def anki_create_model(
+    model_name: str, fields: list[str], card_templates: list[dict[str, Any]]
+) -> int:
     """
     Создать новую модель карточек (Basic, Basic (and reversed card), Basic (and reversed card) - horizontal, Cloze, etc)
     Args:
@@ -131,7 +200,13 @@ def anki_create_model(model_name: str, fields: list[str], card_templates: list[d
 # === СОЗДАНИЕ И ИЗМЕНЕНИЕ КАРТОЧЕК ===
 
 @mcp.tool
-def anki_add_card(deck_name: str, model_name: str, fields: dict[str, Any], tags: list[str], note_id: Optional[int] = None):
+def anki_add_card(
+    deck_name: str,
+    model_name: str,
+    fields: dict[str, Any],
+    tags: list[str],
+    note_id: Optional[int] = None,
+) -> Optional[int]:
     """
     Добавить карточку в Anki
     Args:
@@ -158,7 +233,7 @@ def anki_add_card(deck_name: str, model_name: str, fields: dict[str, Any], tags:
         return anki.add_note(note)
 
 @mcp.tool
-def anki_add_cards(notes: list[dict[str, Any]]):
+def anki_add_cards(notes: list[dict[str, Any]]) -> list[Optional[int]]:
     """
     Добавить несколько карточек пакетно
     Args:
@@ -178,7 +253,7 @@ def anki_add_cards(notes: list[dict[str, Any]]):
     return anki.add_notes(anki_notes)
 
 @mcp.tool
-def anki_update_note_fields(note_id: int, fields: dict[str, str]):
+def anki_update_note_fields(note_id: int, fields: dict[str, str]) -> None:
     """
     Обновить поля существующей карточки
     Args:
@@ -190,7 +265,7 @@ def anki_update_note_fields(note_id: int, fields: dict[str, str]):
     return anki.update_note_fields(note_id, fields)
 
 @mcp.tool
-def anki_delete_notes(note_ids: list[int]):
+def anki_delete_notes(note_ids: list[int]) -> None:
     """
     Удалить карточки
     Args:
@@ -204,7 +279,7 @@ def anki_delete_notes(note_ids: list[int]):
 # === ПОИСК КАРТОЧЕК ===
 
 @mcp.tool
-def anki_find_notes(query: str):
+def anki_find_notes(query: str) -> list[int]:
     """
     Найти карточки по запросу
     Args:
@@ -215,7 +290,7 @@ def anki_find_notes(query: str):
     return anki.find_notes(query)
 
 @mcp.tool
-def anki_get_note_info(note_ids: list[int]):
+def anki_get_note_info(note_ids: list[int]) -> list[dict[str, Any]]:
     """
     Получить полную информацию о карточках
     Args:
@@ -226,7 +301,7 @@ def anki_get_note_info(note_ids: list[int]):
     return anki.get_note_info(note_ids)
 
 @mcp.tool
-def anki_search_cards(query: str):
+def anki_search_cards(query: str) -> list[dict[str, Any]]:
     """
     Найти карточки в Anki и получить их информацию
     Args:
@@ -240,7 +315,7 @@ def anki_search_cards(query: str):
 # === РАБОТА С ТЕГАМИ ===
 
 @mcp.tool
-def anki_get_tags():
+def anki_get_tags() -> list[str]:
     """
     Получить все теги
     Returns:
@@ -249,7 +324,7 @@ def anki_get_tags():
     return anki.get_tags()
 
 @mcp.tool
-def anki_add_tags(note_ids: list[int], tags: list[str]):
+def anki_add_tags(note_ids: list[int], tags: list[str]) -> None:
     """
     Добавить теги к карточкам
     Args:
@@ -261,7 +336,7 @@ def anki_add_tags(note_ids: list[int], tags: list[str]):
     return anki.add_tags(note_ids, tags)
 
 @mcp.tool
-def anki_remove_tags(note_ids: list[int], tags: list[str]):
+def anki_remove_tags(note_ids: list[int], tags: list[str]) -> None:
     """
     Удалить теги с карточек
     Args:
@@ -273,7 +348,7 @@ def anki_remove_tags(note_ids: list[int], tags: list[str]):
     return anki.remove_tags(note_ids, tags)
 
 @mcp.tool
-def anki_replace_tags(note_ids: list[int], old_tag: str, new_tag: str):
+def anki_replace_tags(note_ids: list[int], old_tag: str, new_tag: str) -> None:
     """
     Заменить тег на другой
     Args:
@@ -289,7 +364,7 @@ def anki_replace_tags(note_ids: list[int], old_tag: str, new_tag: str):
 # === РАБОТА С МЕДИАФАЙЛАМИ ===
 
 @mcp.tool
-def anki_store_media_file(filename: str, data: str):
+def anki_store_media_file(filename: str, data: str) -> None:
     """
     Сохранить медиафайл в Anki
     Args:
@@ -301,7 +376,7 @@ def anki_store_media_file(filename: str, data: str):
     return anki.store_media_file(filename, data)
 
 @mcp.tool
-def anki_retrieve_media_file(filename: str):
+def anki_retrieve_media_file(filename: str) -> str:
     """
     Получить медиафайл из Anki
     Args:
@@ -312,7 +387,7 @@ def anki_retrieve_media_file(filename: str):
     return anki.retrieve_media_file(filename)
 
 @mcp.tool
-def anki_delete_media_file(filename: str):
+def anki_delete_media_file(filename: str) -> None:
     """
     Удалить медиафайл из Anki
     Args:
@@ -326,7 +401,7 @@ def anki_delete_media_file(filename: str):
 # === РАСШИРЕННЫЕ ФУНКЦИИ ===
 
 @mcp.tool
-def anki_gui_browse(query: str):
+def anki_gui_browse(query: str) -> Any:
     """
     Открыть браузер карточек в Anki с запросом
     Args:
@@ -337,7 +412,12 @@ def anki_gui_browse(query: str):
     return anki.gui_browse(query)
 
 @mcp.tool
-def anki_gui_add_cards(deck_name: Optional[str] = None, model_name: Optional[str] = None, fields: Optional[dict[str, Any]] = None, tags: Optional[list[str]] = None):
+def anki_gui_add_cards(
+    deck_name: Optional[str] = None,
+    model_name: Optional[str] = None,
+    fields: Optional[dict[str, Any]] = None,
+    tags: Optional[list[str]] = None,
+) -> Any:
     """
     Открыть окно добавления карточки в Anki
     Args:
@@ -359,7 +439,7 @@ def anki_gui_add_cards(deck_name: Optional[str] = None, model_name: Optional[str
     return anki.gui_add_cards(note)
 
 @mcp.tool
-def anki_suspend_cards(card_ids: list[int]):
+def anki_suspend_cards(card_ids: list[int]) -> None:
     """
     Приостановить изучение карточек
     Args:
@@ -370,7 +450,7 @@ def anki_suspend_cards(card_ids: list[int]):
     return anki.suspend_cards(card_ids)
 
 @mcp.tool
-def anki_unsuspend_cards(card_ids: list[int]):
+def anki_unsuspend_cards(card_ids: list[int]) -> None:
     """
     Возобновить изучение карточек
     Args:
@@ -381,7 +461,7 @@ def anki_unsuspend_cards(card_ids: list[int]):
     return anki.unsuspend_cards(card_ids)
 
 @mcp.tool
-def anki_are_suspended(card_ids: list[int]):
+def anki_are_suspended(card_ids: list[int]) -> list[bool]:
     """
     Проверить, приостановлены ли карточки
     Args:
