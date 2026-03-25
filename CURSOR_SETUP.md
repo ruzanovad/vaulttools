@@ -97,6 +97,10 @@ After restarting Cursor:
 
 The MCP server provides the following tools:
 
+Response format on `fastmcp 3.x`:
+- Read tools return structured data.
+- Mutation tools return `{"ok": true}`.
+
 ### Connection & Sync
 - `anki_is_connected` - Check if AnkiConnect is available
 - `anki_sync` - Sync with AnkiWeb

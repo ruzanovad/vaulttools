@@ -41,4 +41,9 @@ In Cursor chat, try:
 - "List all my Anki decks"
 - "Create a new deck called TestDeck"
 
+## MCP Response Format
+
+- Read tools return data as structured output.
+- Mutation tools such as `anki_sync`, `anki_delete_deck`, `anki_add_tags`, and `anki_suspend_cards` return `{"ok": true}`.
+
 For detailed instructions, see [CURSOR_SETUP.md](CURSOR_SETUP.md)

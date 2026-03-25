@@ -37,7 +37,7 @@ def basic_anki_card(message: str) -> str:
 
     * Divide flashcard with headers: "Question" and "Answer".
     * Do not use newlines inside any question or answer; use `<br>` for lists if needed.
-    * When writing math, wrap any math with the \( ... \) tags [eg, \( a^2+b^2=c^2 \) ] . By default this is inline math. For block math, use \[ ... \]. Decide when formatting each card.
+    * When writing math, wrap any math with the \\( ... \\) tags [eg, \\( a^2+b^2=c^2 \\) ] . By default this is inline math. For block math, use \\[ ... \\]. Decide when formatting each card.
     * Put code in a code block. 
     * Допускается использование HTML для улучшения читаемости:
         - For bold text, use <b> </b>. For italic text, use <i> </i>.
@@ -77,7 +77,7 @@ def cloze_anki_card(message: str) -> str:
 
     **Output format**
     - divide cloze text and back extra with headers: "Cloze Text" and "Back Extra".
-    - When writing math, wrap any math with the \( ... \) tags [eg, \( a^2+b^2=c^2 \) ] . By default this is inline math. For block math, use \[ ... \]. Decide when formatting each card.
+    - When writing math, wrap any math with the \\( ... \\) tags [eg, \\( a^2+b^2=c^2 \\) ] . By default this is inline math. For block math, use \\[ ... \\]. Decide when formatting each card.
     - Do not use a new line for visual purposes in the answer or question as this is the indicator for a new flashcard. If you need to list smth, do it with <br>.
 
 MESSAGE TO PROCESS:
@@ -101,7 +101,7 @@ def anki_sync() -> dict[str, bool]:
     """
     Синхронизировать с AnkiWeb
     Returns:
-        Результат синхронизации
+        Структурированный статус: {"ok": True}
     """
     anki.sync()
     return _ok()
@@ -148,7 +148,7 @@ def anki_delete_deck(deck_name: str, cards_too: bool = True) -> dict[str, bool]:
         deck_name: Название колоды
         cards_too: Удалить также все карточки в колоде (по умолчанию True)
     Returns:
-        Результат удаления
+        Структурированный статус: {"ok": True}
     """
     anki.delete_deck(deck_name, cards_too)
     return _ok()
@@ -161,7 +161,7 @@ def anki_change_deck(card_ids: list[int], deck_name: str) -> dict[str, bool]:
         card_ids: Список ID карточек
         deck_name: Название целевой колоды
     Returns:
-        Результат перемещения
+        Структурированный статус: {"ok": True}
     """
     anki.change_deck(card_ids, deck_name)
     return _ok()
@@ -225,7 +225,7 @@ def anki_add_card(
         note_id: ID карточки (если указан, обновит существующую карточку)
     
     Returns:
-        ID карточки
+        ID карточки при создании новой записи, либо {"ok": True} при обновлении существующей
     """
     note = AnkiNote(
         deck_name=deck_name,
@@ -269,7 +269,7 @@ def anki_update_note_fields(note_id: int, fields: dict[str, str]) -> dict[str, b
         note_id: ID карточки
         fields: Новые значения полей
     Returns:
-        Результат обновления
+        Структурированный статус: {"ok": True}
     """
     anki.update_note_fields(note_id, fields)
     return _ok()
@@ -281,7 +281,7 @@ def anki_delete_notes(note_ids: list[int]) -> dict[str, bool]:
     Args:
         note_ids: Список ID карточек для удаления
     Returns:
-        Результат удаления
+        Структурированный статус: {"ok": True}
     """
     anki.delete_notes(note_ids)
     return _ok()
@@ -342,7 +342,7 @@ def anki_add_tags(note_ids: list[int], tags: list[str]) -> dict[str, bool]:
         note_ids: Список ID карточек
         tags: Список тегов для добавления
     Returns:
-        Результат добавления тегов
+        Структурированный статус: {"ok": True}
     """
     anki.add_tags(note_ids, tags)
     return _ok()
@@ -355,7 +355,7 @@ def anki_remove_tags(note_ids: list[int], tags: list[str]) -> dict[str, bool]:
         note_ids: Список ID карточек
         tags: Список тегов для удаления
     Returns:
-        Результат удаления тегов
+        Структурированный статус: {"ok": True}
     """
     anki.remove_tags(note_ids, tags)
     return _ok()
@@ -369,7 +369,7 @@ def anki_replace_tags(note_ids: list[int], old_tag: str, new_tag: str) -> dict[s
         old_tag: Старый тег
         new_tag: Новый тег
     Returns:
-        Результат замены тегов
+        Структурированный статус: {"ok": True}
     """
     anki.replace_tags(note_ids, old_tag, new_tag)
     return _ok()
@@ -385,7 +385,7 @@ def anki_store_media_file(filename: str, data: str) -> dict[str, bool]:
         filename: Имя файла
         data: Base64 encoded строка с данными файла
     Returns:
-        Результат сохранения
+        Структурированный статус: {"ok": True}
     """
     anki.store_media_file(filename, data)
     return _ok()
@@ -408,7 +408,7 @@ def anki_delete_media_file(filename: str) -> dict[str, bool]:
     Args:
         filename: Имя файла
     Returns:
-        Результат удаления
+        Структурированный статус: {"ok": True}
     """
     anki.delete_media_file(filename)
     return _ok()
@@ -423,7 +423,7 @@ def anki_gui_browse(query: str) -> dict[str, bool]:
     Args:
         query: Поисковый запрос
     Returns:
-        Результат открытия браузера
+        Структурированный статус: {"ok": True}
     """
     anki.gui_browse(query)
     return _ok()
@@ -443,7 +443,7 @@ def anki_gui_add_cards(
         fields: Поля карточки (опционально)
         tags: Теги карточки (опционально)
     Returns:
-        Результат открытия окна
+        Структурированный статус: {"ok": True}
     """
     note = None
     if deck_name and model_name and fields:
@@ -463,7 +463,7 @@ def anki_suspend_cards(card_ids: list[int]) -> dict[str, bool]:
     Args:
         card_ids: Список ID карточек
     Returns:
-        Результат приостановки
+        Структурированный статус: {"ok": True}
     """
     anki.suspend_cards(card_ids)
     return _ok()
@@ -475,7 +475,7 @@ def anki_unsuspend_cards(card_ids: list[int]) -> dict[str, bool]:
     Args:
         card_ids: Список ID карточек
     Returns:
-        Результат возобновления
+        Структурированный статус: {"ok": True}
     """
     anki.unsuspend_cards(card_ids)
     return _ok()
